@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login with TestX - DataHub{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h2>Login with TestX</h2>
+
+        <p class="text-center text-muted mb-4">
+            Enter your email to continue with TestX OAuth
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- Email Field -->
+            <div class="form-group mb-4">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="your.email@gmail.com" required>
+                <div class="form-text">You will receive an email to verify your login</div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary">Continue</button>
+        </form>
+
+        <!-- Back to Login Link -->
+        <div class="auth-link mt-3">
+            <a href="{% url 'authentication:login' %}">Back to Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

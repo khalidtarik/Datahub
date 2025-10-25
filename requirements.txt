@@ -1,0 +1,23 @@
+# DataHub Requirements
+# Core Framework
+Django==5.0.0
+
+# Data Processing & Analytics
+pandas==2.1.4
+numpy==1.26.2
+
+# Data Visualization
+matplotlib==3.8.2
+seaborn==0.13.0
+
+# PDF Generation
+reportlab==4.0.7
+
+# JWT Token Support (for OAuth integration)
+PyJWT==2.8.0
+
+# OAuth Support
+django-oauth-toolkit==2.3.0
+
+# Additional utilities
+python-dateutil==2.8.2

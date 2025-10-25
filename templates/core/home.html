@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - DataHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Welcome Banner -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <h1 class="display-4 mb-3">Welcome to DataHub, {{ user.username }}!</h1>
+                    <p class="lead text-muted">
+                        Your centralized platform for CSV data management and analytics
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Statistics -->
+    <div class="row mb-4">
+        <!-- Files Uploaded -->
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h3>{{ files_count }}/{{ max_files }}</h3>
+                <p>Files Uploaded</p>
+                <div class="progress mt-3" style="height: 8px; background-color: rgba(255,255,255,0.3);">
+                    <div class="progress-bar" role="progressbar" style="width: {% widthratio files_count max_files 100 %}%; background-color: white;" aria-valuenow="{{ files_count }}" aria-valuemin="0" aria-valuemax="{{ max_files }}"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Storage Used -->
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #28a745, #1e7e34);">
+                <h3>{{ total_storage_mb }} MB</h3>
+                <p>Storage Used (of {{ max_storage_mb }} MB)</p>
+                <div class="progress mt-3" style="height: 8px; background-color: rgba(255,255,255,0.3);">
+                    <div class="progress-bar" role="progressbar" style="width: {{ storage_percentage }}%; background-color: white;" aria-valuenow="{{ storage_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Status -->
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #6c757d, #495057);">
+                <h3>{% if can_upload %}Active{% else %}Limit Reached{% endif %}</h3>
+                <p>Account Status</p>
+                {% if can_upload %}
+                    <p class="mt-3 mb-0"><small>You can upload more files</small></p>
+                {% else %}
+                    <p class="mt-3 mb-0"><small>Please delete files to upload new ones</small></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="mb-3">Quick Actions</h3>
+        </div>
+
+        <!-- Upload CSV -->
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="#007bff" class="bi bi-cloud-upload" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M4.406 1.342A5.53 5.53 0 0 1 8 0c2.69 0 4.923 2 5.166 4.579C14.758 4.804 16 6.137 16 7.773 16 9.569 14.502 11 12.687 11H10a.5.5 0 0 1 0-1h2.688C13.979 10 15 8.988 15 7.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 2.825 10.328 1 8 1a4.53 4.53 0 0 0-2.941 1.1c-.757.652-1.153 1.438-1.153 2.055v.448l-.445.049C2.064 4.805 1 5.952 1 7.318 1 8.785 2.23 10 3.781 10H6a.5.5 0 0 1 0 1H3.781C1.708 11 0 9.366 0 7.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383z"/>
+                            <path fill-rule="evenodd" d="M7.646 4.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V14.5a.5.5 0 0 1-1 0V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                        </svg>
+                    </div>
+                    <h5 class="card-title">Upload CSV</h5>
+                    <p class="card-text text-muted">Upload new CSV files for analysis</p>
+                    {% if can_upload %}
+                        <a href="{% url 'files:upload' %}" class="btn btn-primary">Upload Now</a>
+                    {% else %}
+                        <button class="btn btn-secondary" disabled>Limit Reached</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- My Files -->
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="#28a745" class="bi bi-files" viewBox="0 0 16 16">
+                            <path d="M13 0H6a2 2 0 0 0-2 2 2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2 2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm0 13V4a2 2 0 0 0-2-2H5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1zM3 4a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4z"/>
+                        </svg>
+                    </div>
+                    <h5 class="card-title">My Files</h5>
+                    <p class="card-text text-muted">View and manage your uploaded files</p>
+                    <a href="{% url 'files:my_files' %}" class="btn btn-success">View Files</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Dashboard -->
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="#ffc107" class="bi bi-bar-chart-line" viewBox="0 0 16 16">
+                            <path d="M11 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h1V7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7h1V2zm1 12h2V2h-2v12zm-3 0V7H7v7h2zm-5 0v-3H2v3h2z"/>
+                        </svg>
+                    </div>
+                    <h5 class="card-title">Analytics</h5>
+                    <p class="card-text text-muted">View data insights and visualizations</p>
+                    <a href="{% url 'analytics:dashboard' %}" class="btn btn-warning">View Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Getting Started Guide -->
+    {% if files_count == 0 %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Getting Started</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">Welcome to DataHub! Here's how to get started:</p>
+                    <ol>
+                        <li class="mb-2"><strong>Upload a CSV File</strong> - Click "Upload CSV" to upload your first data file (max 25 MB)</li>
+                        <li class="mb-2"><strong>View Your Files</strong> - Manage your uploaded files from "My Files" page</li>
+                        <li class="mb-2"><strong>Analyze Data</strong> - View analytics and visualizations in the "Analytics Dashboard"</li>
+                        <li class="mb-2"><strong>Export Reports</strong> - Download your analysis as CSV or PDF</li>
+                    </ol>
+                    <div class="alert alert-info mb-0">
+                        <strong>Note:</strong> You can upload up to 3 CSV files (25 MB each). Email verification required for registration.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Custom template filters for calculations
+    document.addEventListener('DOMContentLoaded', function() {
+        // Any additional JavaScript for home page
+    });
+</script>
+{% endblock %}

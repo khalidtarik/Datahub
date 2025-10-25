@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Upload CSV - DataHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">Upload CSV File</h2>
+
+            <!-- File Upload Limit Info -->
+            <div class="alert alert-info mb-4">
+                <strong>Upload Limit:</strong> You have uploaded {{ files_count }}/{{ max_files }} files.
+                {% if can_upload %}
+                    You can upload {{ max_files|add:"-"|add:files_count }} more file(s).
+                {% else %}
+                    Please delete a file to upload a new one.
+                {% endif %}
+            </div>
+
+            {% if can_upload %}
+            <!-- Upload Form -->
+            <form method="post" enctype="multipart/form-data" id="upload-form">
+                {% csrf_token %}
+
+                <!-- Drag and Drop Zone -->
+                <div class="upload-zone" id="upload-zone">
+                    <div class="upload-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="currentColor" class="bi bi-cloud-upload" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M4.406 1.342A5.53 5.53 0 0 1 8 0c2.69 0 4.923 2 5.166 4.579C14.758 4.804 16 6.137 16 7.773 16 9.569 14.502 11 12.687 11H10a.5.5 0 0 1 0-1h2.688C13.979 10 15 8.988 15 7.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 2.825 10.328 1 8 1a4.53 4.53 0 0 0-2.941 1.1c-.757.652-1.153 1.438-1.153 2.055v.448l-.445.049C2.064 4.805 1 5.952 1 7.318 1 8.785 2.23 10 3.781 10H6a.5.5 0 0 1 0 1H3.781C1.708 11 0 9.366 0 7.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383z"/>
+                            <path fill-rule="evenodd" d="M7.646 4.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V14.5a.5.5 0 0 1-1 0V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                        </svg>
+                    </div>
+                    <h4 class="mb-3">Drag & Drop CSV File Here</h4>
+                    <p class="text-muted mb-3">or</p>
+                    <label for="csv_file" class="btn btn-primary">
+                        Browse Files
+                    </label>
+                    <input type="file" name="csv_file" id="csv_file" accept=".csv" style="display: none;">
+                    <p class="text-muted mt-3 mb-0">
+                        <small>Maximum file size: 25 MB | Allowed format: CSV only</small>
+                    </p>
+                </div>
+
+                <!-- Selected File Display -->
+                <div id="file-selected" class="alert alert-success mt-3" style="display: none;">
+                    <strong>Selected File:</strong> <span id="file-name"></span>
+                    <span class="float-end">Size: <span id="file-size"></span></span>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="mt-4 text-center">
+                    <button type="submit" class="btn btn-primary btn-lg" id="upload-btn" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-upload me-2" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                        </svg>
+                        Upload File
+                    </button>
+                    <a href="{% url 'files:my_files' %}" class="btn btn-secondary btn-lg ms-2">Cancel</a>
+                </div>
+            </form>
+            {% else %}
+            <!-- Upload Limit Reached -->
+            <div class="alert alert-warning text-center">
+                <h4>Upload Limit Reached</h4>
+                <p>You have reached the maximum limit of {{ max_files }} files.</p>
+                <a href="{% url 'files:my_files' %}" class="btn btn-primary">Manage Files</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput = document.getElementById('csv_file');
+    const fileSelected = document.getElementById('file-selected');
+    const fileName = document.getElementById('file-name');
+    const fileSize = document.getElementById('file-size');
+    const uploadBtn = document.getElementById('upload-btn');
+
+    // File input change handler
+    fileInput.addEventListener('change', function(e) {
+        handleFile(this.files[0]);
+    });
+
+    // Drag and drop handlers
+    uploadZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+    });
+
+    uploadZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            // Set file to input
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(files[0]);
+            fileInput.files = dataTransfer.files;
+
+            handleFile(files[0]);
+        }
+    });
+
+    // Click on zone to trigger file input
+    uploadZone.addEventListener('click', function(e) {
+        if (e.target === uploadZone || e.target.closest('.upload-icon') || e.target.tagName === 'H4') {
+            fileInput.click();
+        }
+    });
+
+    function handleFile(file) {
+        if (!file) return;
+
+        // Validate file type
+        if (!file.name.endsWith('.csv')) {
+            alert('Only CSV files are allowed');
+            fileInput.value = '';
+            return;
+        }
+
+        // Validate file size (25 MB)
+        const maxSize = 25 * 1024 * 1024;
+        if (file.size > maxSize) {
+            alert('File size must not exceed 25 MB');
+            fileInput.value = '';
+            return;
+        }
+
+        // Display file info
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        fileSelected.style.display = 'block';
+        uploadBtn.disabled = false;
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+        return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+</script>
+{% endblock %}
